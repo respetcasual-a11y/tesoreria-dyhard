@@ -1,0 +1,44 @@
+<form id="formEmpresa" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Nombre</label><input type="text" id="nombre" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">RUC</label><input type="text" id="ruc" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Razón Social</label><input type="text" id="razon_social" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Nombre Comercial</label><input type="text" id="nombre_comercial" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Dirección</label><input type="text" id="direccion" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Mostrar dirección en documentos</label><select id="mostrar_direccion_doc" class="border-2 border-green-500 rounded p-2 outline-none"><option>No</option><option>Si</option></select></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">País</label><input type="text" id="pais" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Departamento</label><input type="text" id="departamento" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Provincia</label><input type="text" id="provincia" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Distrito</label><input type="text" id="distrito" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Región Natural</label><input type="text" id="region_natural" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Actividad Económica</label><input type="text" id="actividad_economica" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Apertura caja obligatoria</label><select id="apertura_caja_obligatoria" class="border-2 border-green-500 rounded p-2 outline-none"><option>Si</option><option>No</option></select></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Tipo de negocio</label><input type="text" id="tipo_negocio" class="border-2 border-green-500 rounded p-2 outline-none"></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Permitir stock negativo</label><select id="permitir_stock_negativo" class="border-2 border-green-500 rounded p-2 outline-none"><option>Si</option><option>No</option></select></div>
+    <div class="flex flex-col"><label class="text-[10px] font-bold text-gray-400 uppercase">Afectaciones en cotizaciones</label><select id="afectaciones_cotizaciones" class="border-2 border-green-500 rounded p-2 outline-none"><option>No</option><option>Si</option></select></div>
+
+    <div class="col-span-1 md:col-span-3 flex justify-end gap-3 mt-4">
+        <button type="button" id="btnCancelar" class="bg-gray-200 text-gray-700 px-8 py-2 rounded font-semibold hover:bg-gray-300 transition">Cancelar</button>
+        <button type="button" id="btnGuardar" class="bg-blue-600 text-white px-8 py-2 rounded font-semibold hover:bg-blue-700 transition">Guardar</button>
+    </div>
+</form>
+
+<script type="module">
+    import { EmpresaService } from './EmpresaService.js';
+    
+    // Inicializar carga de datos
+    async function init() {
+        const data = await EmpresaService.obtenerDatos();
+        Object.keys(data).forEach(key => {
+            const el = document.getElementById(key);
+            if (el) el.value = data[key];
+        });
+    }
+    document.getElementById('btnGuardar').onclick = async () => {
+        const form = document.getElementById('formEmpresa');
+        const datos = {};
+        form.querySelectorAll('input, select').forEach(i => datos[i.id] = i.value);
+        await EmpresaService.guardarDatos(datos);
+        alert("Guardado correctamente");
+    };
+    init();
+</script>

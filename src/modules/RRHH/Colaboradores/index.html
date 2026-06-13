@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 p-6">
+    <div class="bg-white p-8 rounded-xl shadow-md max-w-5xl mx-auto">
+        <h2 class="text-2xl font-bold mb-6">Gestión DYHARD</h2>
+        <form id="formColaborador" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <input type="text" id="dni" placeholder="DNI" class="p-3 border rounded-lg" required>
+            <input type="text" id="nombres" placeholder="Nombres" class="p-3 border rounded-lg" required>
+            <input type="text" id="apellidos" placeholder="Apellidos" class="p-3 border rounded-lg" required>
+            <select id="cargo" class="p-3 border rounded-lg">
+                <option value="administrador">Administrador</option>
+                <option value="supervisor">Supervisor</option>
+                <option value="colaborador">Colaborador</option>
+            </select>
+            <input type="password" id="pin" placeholder="Pin" class="p-3 border rounded-lg" required>
+            <button type="submit" class="bg-blue-600 text-white p-3 rounded-lg font-bold">Guardar</button>
+        </form>
+
+        <table class="w-full mt-10 text-left border-collapse">
+            <thead>
+                <tr class="bg-gray-100">
+                    <th class="p-3 border">DNI</th>
+                    <th class="p-3 border">Nombre</th>
+                    <th class="p-3 border">Estado</th>
+                    <th class="p-3 border">Acciones</th>
+                </tr>
+            </thead>
+            <tbody id="tablaColaboradores"></tbody>
+        </table>
+    </div>
+
+    <script type="module">
+        import { ColaboradoresService } from './ColaboradoresService.js';
+
+        const cargarLista = async () => {
+            try {
+                const list = await ColaboradoresService.obtenerColaboradores();
+                document.getElementById('tablaColaboradores').innerHTML = list.map(c => `
+                    <tr class="border-b ${c.estado === 'inactivo' ? 'bg-gray-100 text-gray-400' : ''}">
+                        <td class="p-3">${c.dni}</td>
+                        <td class="p-3">${c.nombres} ${c.apellidos}</td>
+                        <td class="p-3 font-bold">${(c.estado || 'activo').toUpperCase()}</td>
+                        <td class="p-3">
+                            ${c.estado !== 'inactivo' ? `<button onclick="baja('${c.id}')" class="text-red-600 mr-4">Desactivar</button>` : ''}
+                            <button onclick="pin('${c.id}')" class="text-yellow-600">Cambiar Pin</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } catch (err) {
+                console.error("Error al cargar:", err);
+            }
+        };
+
+        document.getElementById('formColaborador').onsubmit = async (e) => {
+            e.preventDefault();
+            try {
+                await ColaboradoresService.registrarUsuario({
+                    dni: document.getElementById('dni').value,
+                    nombres: document.getElementById('nombres').value,
+                    apellidos: document.getElementById('apellidos').value,
+                    rol: document.getElementById('cargo').value,
+                    pin: document.getElementById('pin').value
+                });
+                document.getElementById('formColaborador').reset();
+                cargarLista();
+            } catch (err) { alert("Error: " + err.message); }
+        };
+
+        window.baja = async (id) => { if(confirm("¿Desactivar?")) { await ColaboradoresService.darDeBaja(id); cargarLista(); } };
+        window.pin = async (id) => { const p = prompt("Nuevo PIN:"); if(p) { await ColaboradoresService.cambiarPin(id, p); alert("Cambiado"); } };
+
+        cargarLista();
+    </script>
+</body>
+</html>

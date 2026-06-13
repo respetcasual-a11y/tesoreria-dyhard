@@ -1,0 +1,53 @@
+<div class="p-6">
+    <h2 class="text-lg font-bold text-gray-700 mb-6">Integraciones</h2>
+    <div class="grid grid-cols-2 gap-8">
+        <div class="border p-4 rounded shadow-sm">
+            <h3 class="font-bold text-blue-600 mb-4">Facturación electrónica</h3>
+            <div class="flex flex-col gap-3">
+                <input type="text" id="usuario_sol" placeholder="Usuario SOL" class="border p-2 rounded outline-none border-blue-200">
+                <input type="password" id="clave_sol" placeholder="Clave SOL" class="border p-2 rounded outline-none border-blue-200">
+                <button id="btnGuardarSunat" class="bg-blue-600 text-white py-2 rounded font-bold hover:bg-blue-700 transition">Guardar y Conectar</button>
+            </div>
+        </div>
+        <div class="border p-4 rounded bg-gray-50 flex items-center justify-center border-dashed border-2">
+            <span class="text-gray-400">Escanear QR</span>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { ConfiguracionService } from './ConfiguracionService.js';
+
+    // 1. Cargar datos existentes al abrir la pestaña
+    async function initIntegraciones() {
+        try {
+            const data = await ConfiguracionService.obtenerSunat();
+            document.getElementById('usuario_sol').value = data.usuario_sol || '';
+            document.getElementById('clave_sol').value = data.clave_sol || '';
+        } catch (err) {
+            console.error("Error al cargar:", err);
+        }
+    }
+
+    // 2. Guardar datos al hacer clic
+    document.getElementById('btnGuardarSunat').onclick = async () => {
+        const btn = document.getElementById('btnGuardarSunat');
+        btn.innerText = "Guardando...";
+        
+        const datos = {
+            usuario_sol: document.getElementById('usuario_sol').value,
+            clave_sol: document.getElementById('clave_sol').value
+        };
+
+        try {
+            await ConfiguracionService.guardarSunat(datos);
+            alert("¡Conexión guardada con éxito!");
+        } catch (error) {
+            alert("Error al guardar: " + error.message);
+        } finally {
+            btn.innerText = "Guardar y Conectar";
+        }
+    };
+
+    initIntegraciones();
+</script>

@@ -1,0 +1,91 @@
+<div class="p-6 bg-white rounded-lg shadow-sm border border-gray-200">
+    <div class="flex justify-between items-center mb-6">
+        <h2 class="text-xl font-bold text-gray-700">Maestro de Sucursales</h2>
+        <button id="btn-crear" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700">Crear Sucursal</button>
+    </div>
+
+    <div class="overflow-x-auto border rounded-lg">
+        <table class="w-full text-sm text-left text-gray-500">
+            <thead class="bg-gray-50 text-gray-700 uppercase">
+                <tr>
+                    <th class="p-4">#</th>
+                    <th class="p-4">Nombre</th>
+                    <th class="p-4 text-center">Configuración</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-sucursales" class="divide-y divide-gray-200">
+                <tr>
+                    <td class="p-4">1</td>
+                    <td class="p-4 font-medium text-gray-900">DYHARD SAC</td>
+                    <td class="p-4 text-center">
+                        <button class="btn-config text-blue-600 hover:text-blue-800 transition" data-id="1" data-nombre="DYHARD SAC">⚙️</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div id="modal-sucursal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white p-8 rounded-xl w-full max-w-2xl shadow-2xl m-4 max-h-[90vh] overflow-y-auto">
+        <h3 id="modal-titulo" class="text-xl font-bold mb-6 text-gray-800 border-b pb-4">Editar almacén único</h3>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div class="space-y-4">
+                <h4 class="font-semibold text-gray-700">Datos de la sucursal</h4>
+                <div>
+                    <label class="block text-sm text-gray-600">Nombre</label>
+                    <input type="text" class="w-full border rounded-lg p-2 mt-1 border-green-500" value="DYHARD SAC">
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-600">Departamento/Provincia/Distrito</label>
+                    <select class="w-full border rounded-lg p-2 mt-1"><option>Ica</option></select>
+                    <select class="w-full border rounded-lg p-2 mt-1"><option>Chincha</option></select>
+                    <select class="w-full border rounded-lg p-2 mt-1"><option>Pueblo Nuevo</option></select>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <h4 class="font-semibold text-gray-700">Preferencias PDF y Ticket</h4>
+                <div>
+                    <label class="block text-sm text-gray-600">Mensaje por defecto</label>
+                    <textarea class="w-full border rounded-lg p-2 mt-1 text-xs" rows="3">¡Tu pedido va en camino! Revisa que todo esté conforme</textarea>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-sm text-gray-600">Mostrar descripción en Ticket</span>
+                    <input type="checkbox" checked class="h-5 w-5 text-blue-600">
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-8 flex justify-end gap-3 border-t pt-4">
+            <button id="btn-cerrar" class="px-6 py-2 text-gray-600 hover:bg-gray-100 rounded-lg">Cancelar</button>
+            <button class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">Guardar Cambios</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Lógica de control (Delegación de eventos)
+    document.addEventListener('click', function(e) {
+        const modal = document.getElementById('modal-sucursal');
+        const titulo = document.getElementById('modal-titulo');
+
+        // Abrir al hacer clic en engranaje
+        if (e.target.closest('.btn-config')) {
+            titulo.innerText = "Editar: " + e.target.closest('.btn-config').dataset.nombre;
+            modal.classList.remove('hidden');
+        }
+
+        // Abrir al hacer clic en botón Crear
+        if (e.target.id === 'btn-crear') {
+            titulo.innerText = "Crear Nueva Sucursal";
+            modal.classList.remove('hidden');
+        }
+
+        // Cerrar modal
+        if (e.target.id === 'btn-cerrar' || e.target === modal) {
+            modal.classList.add('hidden');
+        }
+    });
+</script>

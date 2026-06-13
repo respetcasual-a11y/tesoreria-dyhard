@@ -1,0 +1,92 @@
+<div class="p-6 bg-white rounded-lg shadow-sm border border-gray-200">
+    <h2 class="text-xl font-bold mb-4 text-gray-700">Maestro de Licencias</h2>
+    <div class="overflow-x-auto border rounded-lg">
+        <table class="w-full text-sm text-left text-gray-500">
+            <thead class="bg-gray-50 uppercase">
+                <tr>
+                    <th class="p-4">Usuario</th>
+                    <th class="p-4 text-center">Adm.</th>
+                    <th class="p-4 text-center">Gestión</th>
+                    <th class="p-4 text-center">Ventas</th>
+                    <th class="p-4 text-center">Logística</th>
+                    <th class="p-4 text-center">Contabilidad</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-licencias"></tbody>
+        </table>
+    </div>
+</div>
+
+<div id="modal-permisos" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+    <div class="bg-white p-6 rounded-lg w-full max-w-2xl shadow-2xl">
+        <h3 id="modal-titulo" class="text-lg font-bold mb-4 border-b pb-2">Configurar Accesos</h3>
+        <div id="modal-cuerpo" class="max-h-[60vh] overflow-y-auto"></div>
+        <div class="mt-6 flex justify-end gap-3">
+            <button onclick="document.getElementById('modal-permisos').classList.add('hidden')" class="px-4 py-2 bg-gray-200 rounded">Cancelar</button>
+            <button onclick="guardarPermisos()" class="px-4 py-2 bg-blue-600 text-white rounded">Guardar Cambios</button>
+        </div>
+    </div>
+</div>
+
+<script type="module">
+    import { supabase } from '/src/supabaseClient.js';
+
+    // Definición de ítems para cada módulo según tus capturas
+    const config = {
+        'Ventas': ['Cotizaciones', 'Ordenes de venta', 'Notas de crédito', 'Clientes', 'Flujo de caja'],
+        'Contabilidad': ['Usuario SUNAT y clave sol', 'Libro electrónico de ventas'],
+        'Gestion': ['Empresas', 'Tiendas', 'Usuarios', 'Logo'],
+        'Logistica': ['Compras', 'Inventarios', 'Proveedores']
+    };
+
+    let usuarioActual = "";
+    let moduloActual = "";
+
+    window.abrirModal = (dni, modulo) => {
+        usuarioActual = dni;
+        moduloActual = modulo;
+        document.getElementById('modal-titulo').innerText = "Configurar: " + modulo;
+        
+        const cuerpo = document.getElementById('modal-cuerpo');
+        cuerpo.innerHTML = `
+            <table class="w-full text-sm">
+                <thead><tr><th>Ítem</th><th>Lec.</th><th>Crear</th><th>Edit.</th><th>Anul.</th><th>Elim.</th></tr></thead>
+                <tbody>
+                    ${config[modulo].map(item => `
+                        <tr class="border-b">
+                            <td class="py-2">${item}</td>
+                            <td><input type="checkbox" class="permiso" data-item="${item}" data-accion="lectura"></td>
+                            <td><input type="checkbox" class="permiso" data-item="${item}" data-accion="crear"></td>
+                            <td><input type="checkbox" class="permiso" data-item="${item}" data-accion="editar"></td>
+                            <td><input type="checkbox" class="permiso" data-item="${item}" data-accion="anular"></td>
+                            <td><input type="checkbox" class="permiso" data-item="${item}" data-accion="eliminar"></td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        `;
+        document.getElementById('modal-permisos').classList.remove('hidden');
+    };
+
+    window.guardarPermisos = async () => {
+        alert("Guardando permisos para " + moduloActual + "...");
+        document.getElementById('modal-permisos').classList.add('hidden');
+        // Aquí iría tu lógica de supabase para insertar en 'permisos_detallados'
+    };
+
+    async function cargarTabla() {
+        const { data } = await supabase.from('rrhh_perfiles').select('*');
+        document.getElementById('tabla-licencias').innerHTML = data.map(u => `
+            <tr class="border-b">
+                <td class="p-4">${u.nombres}</td>
+                ${['Administrador', 'Gestion', 'Ventas', 'Logistica', 'Contabilidad'].map(mod => `
+                    <td class="text-center">
+                        <button onclick="abrirModal('${u.dni}', '${mod}')" class="p-2 hover:bg-gray-100 rounded">⚙️</button>
+                    </td>
+                `).join('')}
+            </tr>
+        `).join('');
+    }
+
+    cargarTabla();
+</script>

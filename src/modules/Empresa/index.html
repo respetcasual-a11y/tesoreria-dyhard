@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>.active-menu { background-color: #eff6ff; border-left: 4px solid #2563eb; color: #2563eb; font-weight: bold; }</style>
+</head>
+<body class="bg-gray-100 min-h-screen flex">
+    <div class="w-64 bg-white border-r border-gray-200">
+        <div class="p-6 font-bold text-gray-700 border-b">Panel Empresa</div>
+        <nav class="flex flex-col py-4" id="nav-maestro">
+            <button onclick="cargar('Configuracion/empresa', this)" class="px-6 py-3 text-left hover:bg-gray-50">Datos de la empresa</button>
+            <button onclick="cargar('Configuracion/integraciones', this)" class="px-6 py-3 text-left hover:bg-gray-50">Integraciones</button>
+            <button onclick="cargar('Configuracion/branding', this)" class="px-6 py-3 text-left hover:bg-gray-50">Branding</button>
+            <button onclick="cargar('Licencias/index', this)" class="px-6 py-3 text-left hover:bg-gray-50">Maestro de licencias</button>
+            <button onclick="cargar('Sucursales/index', this)" class="px-6 py-3 text-left hover:bg-gray-50">Maestro de sucursales</button>
+        </nav>
+    </div>
+
+    <div class="flex-1 p-8 overflow-y-auto" id="app-content">
+        <div class="text-gray-400">Seleccione una opción del menú lateral para comenzar...</div>
+    </div>
+
+    <script>
+        async function cargar(ruta, btn) {
+            // Manejo visual del menú
+            document.querySelectorAll('#nav-maestro button').forEach(b => b.classList.remove('active-menu'));
+            btn.classList.add('active-menu');
+            
+            const container = document.getElementById('app-content');
+            container.innerHTML = "Cargando...";
+            
+            try {
+                // Fetch del archivo solicitado
+                const res = await fetch(`./${ruta}.html`);
+                if (!res.ok) throw new Error("Archivo no encontrado: " + ruta);
+                
+                const html = await res.text();
+                container.innerHTML = html;
+                
+                // Ejecución dinámica de scripts (para que los módulos funcionen)
+                const oldScript = container.querySelector("script");
+                if (oldScript) {
+                    const newScript = document.createElement("script");
+                    newScript.type = "module";
+                    newScript.textContent = oldScript.textContent;
+                    document.body.appendChild(newScript);
+                    oldScript.remove();
+                }
+            } catch (err) {
+                container.innerHTML = `<p class="p-6 text-red-500 font-bold">${err.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
